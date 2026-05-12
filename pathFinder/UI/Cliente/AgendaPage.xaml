@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="pathFinder.UI.Cliente.AgendaPage"
+             Title="Mi Agenda">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="15">
+
+        <Label Grid.Row="0" 
+               Text="Viajes Comprados" 
+               FontSize="22" FontAttributes="Bold"
+               Margin="0,10,0,15" />
+
+        <CollectionView Grid.Row="1" 
+                        ItemsSource="{Binding Viajes}"
+                        EmptyView="No tienes viajes comprados">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Margin="0,8" Padding="15" CornerRadius="10" BorderColor="#E0E0E0">
+                        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+
+                            <Label Grid.Row="0" Grid.Column="0"
+                                   Text="{Binding IdTourGroup}"
+                                   FontSize="16" FontAttributes="Bold" />
+
+                            <Frame Grid.Row="0" Grid.Column="1"
+                                   BackgroundColor="{Binding Estado, Converter={StaticResource EstadoToColorConverter}}"
+                                   CornerRadius="10"
+                                   Padding="8,4"
+                                   HasShadow="False">
+                                <Label Text="{Binding Estado}"
+                                       TextColor="White"
+                                       FontSize="12" />
+                            </Frame>
+
+                            <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                   Text="{Binding FechaInicio, StringFormat='Inicio: {0:dd/MM/yyyy}'}"
+                                   FontSize="14" TextColor="#666"
+                                   Margin="0,5,0,0" />
+
+                            <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                    Text="Abandonar Viaje"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AbandonarViajeCommand}"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="#F44336"
+                                    TextColor="White"
+                                    HeightRequest="40"
+                                    Margin="0,10,0,0"
+                                    IsVisible="{Binding Estado, Converter={StaticResource EstadoToAbandonarConverter}}" />
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="2" 
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           HeightRequest="50" />
+    </Grid>
+</ContentPage>

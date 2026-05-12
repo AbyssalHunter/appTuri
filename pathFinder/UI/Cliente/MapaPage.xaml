@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mapsui="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui"
+             x:Class="pathFinder.UI.Cliente.MapaPage"
+             Title="Mapa del Tour">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <mapsui:MapControl Grid.Row="0" 
+                           x:Name="MapControl"
+                           HorizontalOptions="Fill"
+                           VerticalOptions="Fill" />
+
+        <Frame Grid.Row="1" 
+               IsVisible="{Binding TieneAlertaActiva}"
+               BackgroundColor="#FFF3E0"
+               Padding="15"
+               BorderColor="#FF9800">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding AlertaMensaje}" 
+                       FontSize="16" 
+                       TextColor="#E65100" />
+                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <Button Text="Estoy Bien"
+                            Command="{Binding EstoyBienCommand}"
+                            BackgroundColor="#4CAF50"
+                            TextColor="White" />
+                    <Button Text="Enviar SOS"
+                            Command="{Binding EnviarSOSCommand}"
+                            BackgroundColor="#F44336"
+                            TextColor="White" />
+                    <Button Text="Resuelto"
+                            Command="{Binding ResolverAlertaCommand}"
+                            BackgroundColor="#2196F3"
+                            TextColor="White" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Frame>
+    </Grid>
+</ContentPage>

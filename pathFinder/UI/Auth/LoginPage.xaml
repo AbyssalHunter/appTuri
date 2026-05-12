@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="pathFinder.UI.Auth.LoginPage"
+             Title="Iniciar Sesión"
+             Shell.NavBarIsVisible="False">
+
+    <Grid VerticalOptions="Center" Padding="30" MaximumWidthRequest="400" HorizontalOptions="Center">
+
+        <VerticalStackLayout Spacing="20">
+
+            <Label Text="PathFinder" 
+                   FontSize="36" FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="#2196F3" />
+
+            <Label Text="Iniciar Sesión" 
+                   FontSize="24"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,20" />
+
+            <Entry Placeholder="Correo electrónico"
+                   Text="{Binding Correo}"
+                   Keyboard="Email" />
+
+            <Entry Placeholder="Contraseña"
+                   Text="{Binding Password}"
+                   IsPassword="True" />
+
+            <Button Text="Ingresar"
+                    Command="{Binding LoginCommand}"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    HeightRequest="50" />
+
+            <Button Text="Crear cuenta"
+                    Command="{Binding IrRegistroCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="#2196F3"
+                    HeightRequest="50" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}" />
+
+            <Label Text="{Binding ErrorMensaje}"
+                   TextColor="Red"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

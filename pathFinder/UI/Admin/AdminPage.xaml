@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:pathFinder.ViewModels.Admin"
+             x:Class="pathFinder.UI.Admin.AdminPage"
+             Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Label Text="Panel de Guía" 
+                   FontSize="24" FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Button Text="Crear Nuevo Viaje"
+                    Command="{Binding CrearViajeCommand}"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    HeightRequest="50" />
+
+            <Label Text="Viajes Activos" 
+                   FontSize="18" FontAttributes="Bold"
+                   Margin="0,10,0,0" />
+
+            <CollectionView ItemsSource="{Binding ViajesActivos}"
+                            EmptyView="No hay viajes activos">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Margin="0,5" Padding="10" CornerRadius="10" BorderColor="#4CAF50">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding IdTourGroup}" FontAttributes="Bold" />
+                                <Label Text="{Binding FechaInicio, StringFormat='Inicio: {0:dd/MM/yyyy}'}" />
+                                <HorizontalStackLayout Spacing="10">
+                                    <Button Text="Checkpoints"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminDashViewModel}}, Path=GestionarCheckpointsCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#2196F3"
+                                            TextColor="White"
+                                            HeightRequest="40" />
+                                    <Button Text="Ver Mapa"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminDashViewModel}}, Path=VerMapaCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#FF9800"
+                                            TextColor="White"
+                                            HeightRequest="40" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label Text="Viajes Planeados" 
+                   FontSize="18" FontAttributes="Bold"
+                   Margin="0,10,0,0" />
+
+            <CollectionView ItemsSource="{Binding ViajesPlaneados}"
+                            EmptyView="No hay viajes planeados">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Margin="0,5" Padding="10" CornerRadius="10" BorderColor="#FF9800">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding IdTourGroup}" FontAttributes="Bold" />
+                                <Label Text="{Binding FechaInicio, StringFormat='Inicio: {0:dd/MM/yyyy}'}" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

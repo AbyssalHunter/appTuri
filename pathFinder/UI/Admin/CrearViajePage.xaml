@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sys="clr-namespace:System;assembly=netstandard"
+             x:Class="pathFinder.UI.Admin.CrearViajePage"
+             Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+
+            <Label Text="Nuevo Paquete Turístico" 
+                   FontSize="22" FontAttributes="Bold"
+                   HorizontalOptions="Center" Margin="0,0,0,10" />
+
+            <Entry Placeholder="Nombre del Paquete"
+                   Text="{Binding NombrePaquete}" />
+
+            <Editor Placeholder="Descripción"
+                    Text="{Binding Descripcion}"
+                    HeightRequest="80" />
+
+            <Entry Placeholder="Precio"
+                   Text="{Binding Precio}"
+                   Keyboard="Numeric" />
+
+            <Entry Placeholder="Duración (días)"
+                   Text="{Binding DuracionDias}"
+                   Keyboard="Numeric" />
+
+            <Editor Placeholder="Itinerario"
+                    Text="{Binding Itinerario}"
+                    HeightRequest="80" />
+
+            <DatePicker Date="{Binding FechaInicio}"
+            MinimumDate="{x:Static sys:DateTime.Now}" />
+
+            <Label Text="Checkpoints" 
+                   FontSize="18" FontAttributes="Bold"
+                   Margin="0,10,0,0" />
+
+            <CollectionView ItemsSource="{Binding Checkpoints}"
+                            EmptyView="No hay checkpoints agregados">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Margin="0,5" Padding="10" CornerRadius="8" BorderColor="#E0E0E0">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <Entry Grid.Row="0" Grid.Column="0"
+                                       Placeholder="Nombre"
+                                       Text="{Binding Nombre}" />
+                                <Button Grid.Row="0" Grid.Column="1"
+                                        Text="✕"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.QuitarCheckpointCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#F44336"
+                                        TextColor="White"
+                                        HeightRequest="40" WidthRequest="40" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Button Text="+ Agregar Checkpoint"
+                    Command="{Binding AgregarCheckpointCommand}"
+                    BackgroundColor="#2196F3"
+                    TextColor="White"
+                    HeightRequest="45" />
+
+            <Button Text="Crear Viaje"
+                    Command="{Binding CrearViajeCommand}"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    HeightRequest="50"
+                    Margin="0,15,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
