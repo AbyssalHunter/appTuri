@@ -4,10 +4,51 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:auth="clr-namespace:pathFinder.UI.Auth"
+    xmlns:admin="clr-namespace:pathFinder.UI.Admin"
+    xmlns:cliente="clr-namespace:pathFinder.UI.Cliente"
     FlyoutBehavior="Disabled">
 
+    <!-- Auth Section -->
     <ShellContent
         Route="login"
         ContentTemplate="{DataTemplate auth:LoginPage}" />
+
+    <ShellContent
+        Route="registro"
+        ContentTemplate="{DataTemplate auth:RegistroPage}" />
+
+    <!-- Admin/Guia Section -->
+    <ShellContent
+        Route="admin"
+        ContentTemplate="{DataTemplate admin:AdminPage}" />
+
+    <ShellContent
+        Route="crearviaje"
+        ContentTemplate="{DataTemplate admin:CrearViajePage}" />
+
+    <ShellContent
+        Route="gestionarcheckpoints"
+        ContentTemplate="{DataTemplate admin:GestionarCheckpointsPage}" />
+
+    <!-- Cliente Section -->
+    <ShellContent
+        Route="cliente"
+        ContentTemplate="{DataTemplate cliente:ClienteDashboardPage}" />
+
+    <ShellContent
+        Route="catalogo"
+        ContentTemplate="{DataTemplate cliente:CatalogoPage}" />
+
+    <ShellContent
+        Route="agenda"
+        ContentTemplate="{DataTemplate cliente:AgendaPage}" />
+
+    <ShellContent
+        Route="mapa"
+        ContentTemplate="{DataTemplate cliente:MapaPage}" />
+
+    <ShellContent
+        Route="perfil"
+        ContentTemplate="{DataTemplate cliente:PerfilPage}" />
 
 </Shell>

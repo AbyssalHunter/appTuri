@@ -27,6 +27,10 @@ namespace pathFinder.Services.Interfaces
         void ListenForAlerts(string userId);
         Task SendSOSLocationAsync(string alertaId, double latitud, double longitud);
 
+        // User management
+        Task<Model.Usuario> GetUsuarioAsync(string userId);
+        Task CreateOrUpdateUsuarioAsync(Model.Usuario usuario);
+
         Action<Alertas> OnAlertReceived { get; set; }
         Action<Alertas> OnAlertUpdated { get; set; }
     }

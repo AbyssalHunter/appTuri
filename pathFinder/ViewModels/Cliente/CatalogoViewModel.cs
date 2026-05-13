@@ -38,25 +38,44 @@ namespace pathFinder.ViewModels.Cliente
             if (IsBusy) return;
             IsBusy = true;
 
-            var paquetes = await _viajeService.GetCatalogAsync();
-            Paquetes.Clear();
-            foreach (var p in paquetes)
+            try
             {
-                Paquetes.Add(p);
+                var paquetes = await _viajeService.GetCatalogAsync();
+                if (paquetes != null)
+                {
+                    Paquetes.Clear();
+                    foreach (var p in paquetes)
+                    {
+                        Paquetes.Add(p);
+                    }
+                }
             }
-
-            IsBusy = false;
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"CargarCatalogo error: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task ComprarPaquete(PaqueteTourism paquete)
         {
             if (paquete == null) return;
 
-            var confirmacion = await ShowConfirmAsync("Confirmar", $"¿Comprar {paquete.NombrePaquete} por ${paquete.Precio}?");
-            if (confirmacion)
+            try
             {
-                // Purchase logic - will connect to user's active trips
-                await ShowAlertAsync("Éxito", "Paquete comprado correctamente");
+                var confirmacion = await ShowConfirmAsync("Confirmar", $"¿Comprar {paquete.NombrePaquete} por ${paquete.Precio}?");
+                if (confirmacion)
+                {
+                    // Purchase logic - will connect to user's active trips
+                    await ShowAlertAsync("Éxito", "Paquete comprado correctamente");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ComprarPaquete error: {ex.Message}");
             }
         }
 
@@ -64,10 +83,17 @@ namespace pathFinder.ViewModels.Cliente
         {
             if (paquete == null) return;
 
-            await ShowAlertAsync(
-                paquete.NombrePaquete,
-                $"{paquete.Descripcion}\n\nDuración: {paquete.DuracionDias} días\nItinerario: {paquete.Itinerario}"
-            );
+            try
+            {
+                await ShowAlertAsync(
+                    paquete.NombrePaquete,
+                    $"{paquete.Descripcion}\n\nDuración: {paquete.DuracionDias} días\nItinerario: {paquete.Itinerario}"
+                );
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"VerDetalle error: {ex.Message}");
+            }
         }
     }
 }

@@ -65,36 +65,59 @@ namespace pathFinder.ViewModels.Cliente
             if (IsBusy) return;
             IsBusy = true;
 
-            Nombre = Preferences.Get("UserName", "");
-            Correo = Preferences.Get("UserEmail", "");
-
-            IsBusy = false;
+            try
+            {
+                Nombre = Preferences.Get("UserName", "");
+                Correo = Preferences.Get("UserEmail", "");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"CargarPerfil error: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task Guardar()
         {
-            if (string.IsNullOrWhiteSpace(Nombre))
+            try
             {
-                await ShowAlertAsync("Error", "El nombre es requerido");
-                return;
-            }
+                if (string.IsNullOrWhiteSpace(Nombre))
+                {
+                    await ShowAlertAsync("Error", "El nombre es requerido");
+                    return;
+                }
 
-            Preferences.Set("UserName", Nombre);
-            await ShowAlertAsync("Éxito", "Cambios guardados correctamente");
+                Preferences.Set("UserName", Nombre);
+                await ShowAlertAsync("Éxito", "Cambios guardados correctamente");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Guardar error: {ex.Message}");
+            }
         }
 
         private async Task EliminarCuenta()
         {
-            var confirmacion = await ShowConfirmAsync(
-                "Eliminar Cuenta",
-                "¿Estás seguro? Esta acción no se puede deshacer."
-            );
-
-            if (confirmacion)
+            try
             {
-                await ShowAlertAsync("Cuenta eliminada", "Tu cuenta ha sido eliminada");
-                Preferences.Clear();
-                await Shell.Current.GoToAsync("//login");
+                var confirmacion = await ShowConfirmAsync(
+                    "Eliminar Cuenta",
+                    "¿Estás seguro? Esta acción no se puede deshacer."
+                );
+
+                if (confirmacion)
+                {
+                    await ShowAlertAsync("Cuenta eliminada", "Tu cuenta ha sido eliminada");
+                    Preferences.Clear();
+                    await Shell.Current.GoToAsync("login");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"EliminarCuenta error: {ex.Message}");
             }
         }
     }

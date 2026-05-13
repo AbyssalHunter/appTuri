@@ -40,12 +40,19 @@ namespace pathFinder.ViewModels
 
         protected async Task ShowAlertAsync(string title, string message, string cancel = "OK")
         {
-            await Application.Current.MainPage.DisplayAlert(title, message, cancel);
+            if (Application.Current?.Windows?.Count > 0 && Application.Current.Windows[0].Page is not null)
+            {
+                await Application.Current.Windows[0].Page.DisplayAlert(title, message, cancel);
+            }
         }
 
         protected async Task<bool> ShowConfirmAsync(string title, string message, string accept = "Sí", string cancel = "No")
         {
-            return await Application.Current.MainPage.DisplayAlert(title, message, accept, cancel);
+            if (Application.Current?.Windows?.Count > 0 && Application.Current.Windows[0].Page is not null)
+            {
+                return await Application.Current.Windows[0].Page.DisplayAlert(title, message, accept, cancel);
+            }
+            return false;
         }
     }
 }

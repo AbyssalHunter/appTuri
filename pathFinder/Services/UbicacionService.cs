@@ -9,32 +9,55 @@ namespace pathFinder.Services
     {
         public async Task<(double latitud, double longitud)> GetCurrentLocationAsync()
         {
-            var location = await Geolocation.GetLastKnownLocationAsync();
-
-            if (location == null)
+            try
             {
-                location = await Geolocation.GetLocationAsync(new GeolocationRequest
+                var location = await Geolocation.GetLastKnownLocationAsync();
+
+                if (location == null)
                 {
-                    DesiredAccuracy = GeolocationAccuracy.High,
-                    Timeout = TimeSpan.FromSeconds(10)
-                });
+                    location = await Geolocation.GetLocationAsync(new GeolocationRequest
+                    {
+                        DesiredAccuracy = GeolocationAccuracy.High,
+                        Timeout = TimeSpan.FromSeconds(10)
+                    });
+                }
+
+                if (location == null)
+                    return (0, 0);
+
+                return (location.Latitude, location.Longitude);
             }
-
-            if (location == null)
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetCurrentLocationAsync error: {ex.Message}");
                 return (0, 0);
-
-            return (location.Latitude, location.Longitude);
+            }
         }
 
         public async Task<bool> RequestLocationPermissionAsync()
         {
-            var status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-            return status == PermissionStatus.Granted;
+            try
+            {
+                var status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+                return status == PermissionStatus.Granted;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"RequestLocationPermissionAsync error: {ex.Message}");
+                return false;
+            }
         }
 
         public bool IsLocationEnabled()
         {
-            return Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>().Result == PermissionStatus.Granted;
+            try
+            {
+                return Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>().Result == PermissionStatus.Granted;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public void StopLocationUpdates()

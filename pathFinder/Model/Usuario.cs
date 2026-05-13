@@ -9,6 +9,8 @@ namespace pathFinder.Model
         public string ApellidoPaterno { get; set; }
         public string ApellidoMaterno { get; set; }
         public string CorreoElectronico { get; set; }
+        // NOTE: Storing plain passwords is insecure. This is only for demo/local testing.
+        public string Password { get; set; }
         public string Telefono { get; set; }
         public string RoleId { get; set; }
         public string RoleNombre { get; set; }

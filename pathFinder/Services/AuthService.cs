@@ -17,10 +17,27 @@ namespace pathFinder.Services
             if (string.IsNullOrWhiteSpace(correo) || string.IsNullOrWhiteSpace(password))
                 return false;
 
-            Preferences.Set("UserEmail", correo);
-            Preferences.Set("UserId", correo.Replace("@", "_").Replace(".", "_"));
+            var userId = correo.Replace("@", "_").Replace(".", "_");
 
-            return true;
+            try
+            {
+                var user = await _firebaseService.GetUsuarioAsync(userId);
+                if (user == null) return false;
+
+                // Simple password check - in production use hashed passwords and proper auth provider
+                if (user.Password != password) return false;
+
+                Preferences.Set("UserEmail", correo);
+                Preferences.Set("UserId", userId);
+                Preferences.Set("UserRole", user.RoleNombre ?? "Cliente");
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"LoginAsync error: {ex.Message}");
+                return false;
+            }
         }
 
         public async Task<bool> RegisterAsync(string nombre, string apellidoPaterno, string apellidoMaterno, string correo, string password, string role)
@@ -30,12 +47,33 @@ namespace pathFinder.Services
 
             var userId = correo.Replace("@", "_").Replace(".", "_");
 
-            Preferences.Set("UserId", userId);
-            Preferences.Set("UserEmail", correo);
-            Preferences.Set("UserRole", role);
-            Preferences.Set("UserName", $"{nombre} {apellidoPaterno}");
+            try
+            {
+                var usuario = new Model.Usuario
+                {
+                    IdUsuario = userId,
+                    Nombre = nombre,
+                    ApellidoPaterno = apellidoPaterno,
+                    ApellidoMaterno = apellidoMaterno,
+                    CorreoElectronico = correo,
+                    Password = password,
+                    RoleNombre = role
+                };
 
-            return true;
+                await _firebaseService.CreateOrUpdateUsuarioAsync(usuario);
+
+                Preferences.Set("UserId", userId);
+                Preferences.Set("UserEmail", correo);
+                Preferences.Set("UserRole", role);
+                Preferences.Set("UserName", $"{nombre} {apellidoPaterno}");
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"RegisterAsync error: {ex.Message}");
+                return false;
+            }
         }
 
         public void Logout()

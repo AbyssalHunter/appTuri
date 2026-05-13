@@ -68,57 +68,89 @@ namespace pathFinder.ViewModels.Cliente
             if (IsBusy || string.IsNullOrEmpty(grupoId)) return;
             IsBusy = true;
 
-            _grupoId = grupoId;
-            var grupo = await _viajeService.GetActiveTripAsync(Preferences.Get("UserId", ""));
-
-            if (grupo != null)
+            try
             {
-                Checkpoints.Clear();
-                foreach (var cp in grupo.Checkpoints)
+                _grupoId = grupoId;
+                var grupo = await _viajeService.GetActiveTripAsync(Preferences.Get("UserId", ""));
+
+                if (grupo != null && grupo.Checkpoints != null)
                 {
-                    Checkpoints.Add(cp);
+                    Checkpoints.Clear();
+                    foreach (var cp in grupo.Checkpoints)
+                    {
+                        Checkpoints.Add(cp);
+                    }
+
+                    CheckpointActual = await _viajeService.GetCurrentCheckpointAsync(grupoId);
                 }
 
-                CheckpointActual = await _viajeService.GetCurrentCheckpointAsync(grupoId);
+                var userId = Preferences.Get("UserId", "");
+                if (!string.IsNullOrEmpty(userId))
+                {
+                    _alertaService.ListenForAlerts(userId);
+                }
             }
-
-            var userId = Preferences.Get("UserId", "");
-            _alertaService.ListenForAlerts(userId);
-
-            IsBusy = false;
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"CargarMapa error: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task EnviarSOS()
         {
             if (string.IsNullOrEmpty(_alertaId)) return;
 
-            var tienePermiso = await _ubicacionService.RequestLocationPermissionAsync();
-            if (!tienePermiso)
+            try
             {
-                await ShowAlertAsync("Permiso denegado", "Se necesita acceso a ubicación para enviar SOS");
-                return;
-            }
+                var tienePermiso = await _ubicacionService.RequestLocationPermissionAsync();
+                if (!tienePermiso)
+                {
+                    await ShowAlertAsync("Permiso denegado", "Se necesita acceso a ubicación para enviar SOS");
+                    return;
+                }
 
-            await _alertaService.SendSOSAsync(_alertaId);
-            AlertaMensaje = "SOS enviado. Puedes apagar ubicación para conservar batería. Quédate en tu posición si es posible.";
+                await _alertaService.SendSOSAsync(_alertaId);
+                AlertaMensaje = "SOS enviado. Puedes apagar ubicación para conservar batería. Quédate en tu posición si es posible.";
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"EnviarSOS error: {ex.Message}");
+            }
         }
 
         private async Task EstoyBien()
         {
             if (string.IsNullOrEmpty(_alertaId)) return;
 
-            await _alertaService.RespondOkAsync(_alertaId);
-            TieneAlertaActiva = false;
-            AlertaMensaje = string.Empty;
+            try
+            {
+                await _alertaService.RespondOkAsync(_alertaId);
+                TieneAlertaActiva = false;
+                AlertaMensaje = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"EstoyBien error: {ex.Message}");
+            }
         }
 
         private async Task ResolverAlerta()
         {
             if (string.IsNullOrEmpty(_alertaId)) return;
 
-            await _alertaService.ResolveAlertAsync(_alertaId);
-            TieneAlertaActiva = false;
-            AlertaMensaje = string.Empty;
+            try
+            {
+                await _alertaService.ResolveAlertAsync(_alertaId);
+                TieneAlertaActiva = false;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ResolverAlerta error: {ex.Message}");
+            }
         }
     }
 }

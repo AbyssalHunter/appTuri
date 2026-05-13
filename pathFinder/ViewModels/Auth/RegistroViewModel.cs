@@ -88,43 +88,60 @@ namespace pathFinder.ViewModels.Auth
             IsBusy = true;
             ErrorMensaje = string.Empty;
 
-            if (string.IsNullOrWhiteSpace(Nombre) || string.IsNullOrWhiteSpace(Correo) || string.IsNullOrWhiteSpace(Password))
+            try
             {
-                ErrorMensaje = "Todos los campos son requeridos";
-                IsBusy = false;
-                return;
-            }
+                if (string.IsNullOrWhiteSpace(Nombre) || string.IsNullOrWhiteSpace(Correo) || string.IsNullOrWhiteSpace(Password))
+                {
+                    ErrorMensaje = "Todos los campos son requeridos";
+                    return;
+                }
 
-            if (Password != ConfirmarPassword)
-            {
-                ErrorMensaje = "Las contraseñas no coinciden";
-                IsBusy = false;
-                return;
-            }
+                if (Password != ConfirmarPassword)
+                {
+                    ErrorMensaje = "Las contraseñas no coinciden";
+                    return;
+                }
 
-            var role = EsGuia ? "Guia" : "Cliente";
+                var role = EsGuia ? "Guia" : "Cliente";
 
-            var result = await _authService.RegisterAsync(
-                Nombre, ApellidoPaterno, ApellidoMaterno, Correo, Password, role);
+                var result = await _authService.RegisterAsync(
+                    Nombre, ApellidoPaterno, ApellidoMaterno, Correo, Password, role);
 
-            if (result)
-            {
-                if (role == "Guia")
-                    await Shell.Current.GoToAsync("//admin");
+                if (result)
+                {
+                    // Use absolute routes to reset navigation and go to the correct section
+                    if (role == "Guia")
+                        await Shell.Current.GoToAsync("//admin");
+                    else
+                        await Shell.Current.GoToAsync("//cliente");
+                }
                 else
-                    await Shell.Current.GoToAsync("//cliente");
+                {
+                    ErrorMensaje = "Error al registrar";
+                }
             }
-            else
+            catch (Exception ex)
             {
-                ErrorMensaje = "Error al registrar";
+                System.Diagnostics.Debug.WriteLine($"Registro error: {ex.Message}");
+                ErrorMensaje = $"Error: {ex.Message}";
             }
-
-            IsBusy = false;
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task IrLogin()
         {
-            await Shell.Current.GoToAsync("..");
+            try
+            {
+                // Return to the login page using absolute route
+                await Shell.Current.GoToAsync("//login");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"IrLogin error: {ex.Message}");
+            }
         }
     }
 }

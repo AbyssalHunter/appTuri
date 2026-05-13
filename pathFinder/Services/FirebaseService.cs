@@ -12,32 +12,101 @@ namespace pathFinder.Services
     {
         private FirestoreDb _db;
         private const string ProjectId = "com.pasaplan.myapp";
+        private static bool _initialized = false;
 
         public FirebaseService()
         {
-            _db = FirestoreDb.Create(ProjectId);
+            try
+            {
+                if (!_initialized)
+                {
+                    _db = FirestoreDb.Create(ProjectId);
+                    _initialized = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Firebase initialization error: {ex.Message}");
+                // Initialize with null - will handle in methods
+                _db = null;
+            }
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_db == null)
+            {
+                try
+                {
+                    _db = FirestoreDb.Create(ProjectId);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Firebase initialization failed: {ex.Message}");
+                    throw;
+                }
+            }
         }
 
         public async Task<List<PaqueteTourism>> GetPaquetesAsync()
         {
-            QuerySnapshot snapshot = await _db.Collection("Paquetes").GetSnapshotAsync();
-            return snapshot.Documents.Select(d => d.ConvertTo<PaqueteTourism>()).ToList();
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return new List<PaqueteTourism>();
+                
+                QuerySnapshot snapshot = await _db.Collection("Paquetes").GetSnapshotAsync();
+                return snapshot.Documents.Select(d => d.ConvertTo<PaqueteTourism>()).ToList();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetPaquetesAsync error: {ex.Message}");
+                return new List<PaqueteTourism>();
+            }
         }
 
         public async Task<PaqueteTourism> GetPaqueteAsync(string id)
         {
-            DocumentSnapshot snapshot = await _db.Collection("Paquetes").Document(id).GetSnapshotAsync();
-            return snapshot.Exists ? snapshot.ConvertTo<PaqueteTourism>() : null;
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return null;
+                DocumentSnapshot snapshot = await _db.Collection("Paquetes").Document(id).GetSnapshotAsync();
+                return snapshot.Exists ? snapshot.ConvertTo<PaqueteTourism>() : null;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetPaqueteAsync error: {ex.Message}");
+                return null;
+            }
         }
 
         public async Task AddPaqueteAsync(PaqueteTourism paquete)
         {
-            await _db.Collection("Paquetes").Document(paquete.IdPaquete).SetAsync(paquete);
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return;
+                await _db.Collection("Paquetes").Document(paquete.IdPaquete).SetAsync(paquete);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"AddPaqueteAsync error: {ex.Message}");
+            }
         }
 
         public async Task UpdatePaqueteAsync(PaqueteTourism paquete)
         {
-            await _db.Collection("Paquetes").Document(paquete.IdPaquete).SetAsync(paquete, SetOptions.MergeAll);
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return;
+                await _db.Collection("Paquetes").Document(paquete.IdPaquete).SetAsync(paquete, SetOptions.MergeAll);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"UpdatePaqueteAsync error: {ex.Message}");
+            }
         }
 
         public async Task DeletePaqueteAsync(string id)
@@ -47,14 +116,34 @@ namespace pathFinder.Services
 
         public async Task<List<GrupoTour>> GetGruposAsync()
         {
-            QuerySnapshot snapshot = await _db.Collection("Grupos").GetSnapshotAsync();
-            return snapshot.Documents.Select(d => d.ConvertTo<GrupoTour>()).ToList();
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return new List<GrupoTour>();
+                QuerySnapshot snapshot = await _db.Collection("Grupos").GetSnapshotAsync();
+                return snapshot.Documents.Select(d => d.ConvertTo<GrupoTour>()).ToList();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetGruposAsync error: {ex.Message}");
+                return new List<GrupoTour>();
+            }
         }
 
         public async Task<GrupoTour> GetGrupoAsync(string id)
         {
-            DocumentSnapshot snapshot = await _db.Collection("Grupos").Document(id).GetSnapshotAsync();
-            return snapshot.Exists ? snapshot.ConvertTo<GrupoTour>() : null;
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return null;
+                DocumentSnapshot snapshot = await _db.Collection("Grupos").Document(id).GetSnapshotAsync();
+                return snapshot.Exists ? snapshot.ConvertTo<GrupoTour>() : null;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetGrupoAsync error: {ex.Message}");
+                return null;
+            }
         }
 
         public async Task AddGrupoAsync(GrupoTour grupo)
@@ -132,6 +221,37 @@ namespace pathFinder.Services
                 .GetSnapshotAsync();
 
             return snapshot.Documents.Select(d => d.ConvertTo<Alertas>()).ToList();
+        }
+
+        // User management
+        public async Task<Usuario> GetUsuarioAsync(string userId)
+        {
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return null;
+                DocumentSnapshot snapshot = await _db.Collection("Usuarios").Document(userId).GetSnapshotAsync();
+                return snapshot.Exists ? snapshot.ConvertTo<Usuario>() : null;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetUsuarioAsync error: {ex.Message}");
+                return null;
+            }
+        }
+
+        public async Task CreateOrUpdateUsuarioAsync(Usuario usuario)
+        {
+            try
+            {
+                EnsureInitialized();
+                if (_db == null) return;
+                await _db.Collection("Usuarios").Document(usuario.IdUsuario).SetAsync(usuario, SetOptions.MergeAll);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"CreateOrUpdateUsuarioAsync error: {ex.Message}");
+            }
         }
 
         public Action<Alertas> OnAlertReceived { get; set; }

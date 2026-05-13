@@ -32,29 +32,48 @@ namespace pathFinder.ViewModels.Cliente
             if (IsBusy) return;
             IsBusy = true;
 
-            var viajes = await _viajeService.GetClientTripsAsync(_userId);
-            Viajes.Clear();
-            foreach (var v in viajes)
+            try
             {
-                Viajes.Add(v);
+                var viajes = await _viajeService.GetClientTripsAsync(_userId);
+                if (viajes != null)
+                {
+                    Viajes.Clear();
+                    foreach (var v in viajes)
+                    {
+                        Viajes.Add(v);
+                    }
+                }
             }
-
-            IsBusy = false;
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"CargarAgenda error: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task AbandonarViaje(GrupoTour viaje)
         {
             if (viaje == null) return;
 
-            var confirmacion = await ShowConfirmAsync("Abandonar", $"¿Salir de {viaje.IdTourGroup}?");
-            if (confirmacion)
+            try
             {
-                var result = await _viajeService.LeaveTripAsync(_userId, viaje.IdTourGroup);
-                if (result)
+                var confirmacion = await ShowConfirmAsync("Abandonar", $"¿Salir de {viaje.IdTourGroup}?");
+                if (confirmacion)
                 {
-                    Viajes.Remove(viaje);
-                    await ShowAlertAsync("Éxito", "Has abandonado el viaje");
+                    var result = await _viajeService.LeaveTripAsync(_userId, viaje.IdTourGroup);
+                    if (result)
+                    {
+                        Viajes.Remove(viaje);
+                        await ShowAlertAsync("Éxito", "Has abandonado el viaje");
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"AbandonarViaje error: {ex.Message}");
             }
         }
     }

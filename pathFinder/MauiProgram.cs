@@ -37,9 +37,13 @@ namespace pathFinder
             builder.Services.AddTransient<AdminDashViewModel>();
             builder.Services.AddTransient<CrearViajeViewModel>();
             builder.Services.AddTransient<GestionarCheckpointsViewModel>();
+            builder.Services.AddTransient<PerfilViewModel>();
             builder.Services.AddTransient<MapaPage>();
             builder.Services.AddTransient<AgendaViewModel>();
             builder.Services.AddTransient<AgendaPage>();
+            builder.Services.AddTransient<CatalogoPage>();
+            builder.Services.AddTransient<ClienteDashboardPage>();
+            builder.Services.AddTransient<PerfilPage>();
             builder.Services.AddTransient<AdminPage>();
             builder.Services.AddTransient<CrearViajePage>();
             builder.Services.AddTransient<GestionarCheckpointsPage>();

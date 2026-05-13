@@ -1,6 +1,6 @@
 using pathFinder.ViewModels.Cliente;
 
-namespace pathFinder.Views.Cliente
+namespace pathFinder.UI.Cliente
 {
     public partial class CatalogoPage : ContentPage
     {

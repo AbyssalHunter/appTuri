@@ -18,33 +18,71 @@ namespace pathFinder.Services
 
         public async Task<List<PaqueteTourism>> GetCatalogAsync()
         {
-            return await _firebase.GetPaquetesAsync();
+            try
+            {
+                return await _firebase.GetPaquetesAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetCatalogAsync error: {ex.Message}");
+                return new List<PaqueteTourism>();
+            }
         }
 
         public async Task<List<GrupoTour>> GetClientTripsAsync(string userId)
         {
-            var allGroups = await _firebase.GetGruposAsync();
-            return allGroups.Where(g => g.ParticipantesIds.Contains(userId)).ToList();
+            try
+            {
+                var allGroups = await _firebase.GetGruposAsync();
+                if (allGroups == null || string.IsNullOrEmpty(userId))
+                    return new List<GrupoTour>();
+                
+                return allGroups.Where(g => g.ParticipantesIds != null && g.ParticipantesIds.Contains(userId)).ToList();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetClientTripsAsync error: {ex.Message}");
+                return new List<GrupoTour>();
+            }
         }
 
         public async Task<GrupoTour> GetActiveTripAsync(string userId)
         {
-            var trips = await GetClientTripsAsync(userId);
-            return trips.FirstOrDefault(t => t.Estado == "Active");
+            try
+            {
+                var trips = await GetClientTripsAsync(userId);
+                return trips.FirstOrDefault(t => t.Estado == "Active");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetActiveTripAsync error: {ex.Message}");
+                return null;
+            }
         }
 
         public async Task<bool> JoinTripAsync(string userId, string grupoId)
         {
-            var grupo = await _firebase.GetGrupoAsync(grupoId);
-            if (grupo == null || grupo.Estado == "Completed")
-                return false;
-
-            if (!grupo.ParticipantesIds.Contains(userId))
+            try
             {
-                grupo.ParticipantesIds.Add(userId);
-                await _firebase.UpdateGrupoAsync(grupo);
+                var grupo = await _firebase.GetGrupoAsync(grupoId);
+                if (grupo == null || grupo.Estado == "Completed")
+                    return false;
+
+                if (grupo.ParticipantesIds == null)
+                    grupo.ParticipantesIds = new List<string>();
+
+                if (!grupo.ParticipantesIds.Contains(userId))
+                {
+                    grupo.ParticipantesIds.Add(userId);
+                    await _firebase.UpdateGrupoAsync(grupo);
+                }
+                return true;
             }
-            return true;
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"JoinTripAsync error: {ex.Message}");
+                return false;
+            }
         }
 
         public async Task<bool> LeaveTripAsync(string userId, string grupoId)

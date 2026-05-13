@@ -68,61 +68,98 @@ namespace pathFinder.ViewModels.Cliente
             if (IsBusy) return;
             IsBusy = true;
 
-            var viajes = await _viajeService.GetClientTripsAsync(_userId);
-
-            ViajesComprados.Clear();
-            ProximosViajes.Clear();
-
-            foreach (var viaje in viajes)
+            try
             {
-                if (viaje.Estado == "Active")
-                {
-                    ViajeActivo = viaje;
-                    TieneViajeActivo = true;
-                }
-                else if (viaje.Estado == "Planned")
-                {
-                    ProximosViajes.Add(viaje);
-                }
+                var viajes = await _viajeService.GetClientTripsAsync(_userId);
 
-                ViajesComprados.Add(viaje);
+                ViajesComprados.Clear();
+                ProximosViajes.Clear();
+
+                if (viajes != null)
+                {
+                    foreach (var viaje in viajes)
+                    {
+                        if (viaje.Estado == "Active")
+                        {
+                            ViajeActivo = viaje;
+                            TieneViajeActivo = true;
+                        }
+                        else if (viaje.Estado == "Planned")
+                        {
+                            ProximosViajes.Add(viaje);
+                        }
+
+                        ViajesComprados.Add(viaje);
+                    }
+                }
             }
-
-            IsBusy = false;
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"CargarDashboard error: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
-
-
 
         private async Task IrACatalogo()
         {
-            await Shell.Current.GoToAsync("catalogo");
+            try
+            {
+                await Shell.Current.GoToAsync("catalogo");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"IrACatalogo error: {ex.Message}");
+            }
         }
 
         private async Task IrAMapa()
         {
-            if (ViajeActivo != null)
+            try
             {
-                await Shell.Current.GoToAsync($"mapa?grupoId={ViajeActivo.IdTourGroup}");
+                if (ViajeActivo != null)
+                {
+                    await Shell.Current.GoToAsync($"mapa?grupoId={ViajeActivo.IdTourGroup}");
+                }
+                else
+                {
+                    await ShowAlertAsync("Sin viaje activo", "No tienes ningún viaje en curso");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                await ShowAlertAsync("Sin viaje activo", "No tienes ningún viaje en curso");
+                System.Diagnostics.Debug.WriteLine($"IrAMapa error: {ex.Message}");
             }
         }
 
         private async Task VerViaje(GrupoTour viaje)
         {
-            if (viaje == null) return;
-            await ShowAlertAsync(
-                "Detalle del viaje",
-                $"Inicio: {viaje.FechaInicio}\nEstado: {viaje.Estado}\nCheckpoints: {viaje.Checkpoints?.Count ?? 0}"
-            );
+            try
+            {
+                if (viaje == null) return;
+                await ShowAlertAsync(
+                    "Detalle del viaje",
+                    $"Inicio: {viaje.FechaInicio}\nEstado: {viaje.Estado}\nCheckpoints: {viaje.Checkpoints?.Count ?? 0}"
+                );
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"VerViaje error: {ex.Message}");
+            }
         }
-
 
         private async Task IrAAgenda()
         {
-            await Shell.Current.GoToAsync("agenda");
+            try
+            {
+                await Shell.Current.GoToAsync("agenda");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"IrAAgenda error: {ex.Message}");
+            }
         }
     }
 }

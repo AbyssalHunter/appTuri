@@ -46,27 +46,46 @@ namespace pathFinder.ViewModels.Auth
             IsBusy = true;
             ErrorMensaje = string.Empty;
 
-            var result = await _authService.LoginAsync(Correo, Password);
-
-            if (result)
+            try
             {
-                var role = _authService.GetUserRole();
-                if (role == "Guia")
-                    await Shell.Current.GoToAsync("//admin");
+                var result = await _authService.LoginAsync(Correo, Password);
+
+                if (result)
+                {
+                    var role = _authService.GetUserRole();
+                    // Use absolute routes to replace the navigation stack and go to the correct section
+                    if (role == "Guia")
+                        await Shell.Current.GoToAsync("//admin");
+                    else
+                        await Shell.Current.GoToAsync("//cliente");
+                }
                 else
-                    await Shell.Current.GoToAsync("//cliente");
+                {
+                    ErrorMensaje = "Credenciales inválidas";
+                }
             }
-            else
+            catch (Exception ex)
             {
-                ErrorMensaje = "Credenciales inválidas";
+                System.Diagnostics.Debug.WriteLine($"Login error: {ex.Message}");
+                ErrorMensaje = $"Error: {ex.Message}";
             }
-
-            IsBusy = false;
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task IrRegistro()
         {
-            await Shell.Current.GoToAsync("registro");
+            try
+            {
+                // Navigate to the registration page using absolute route
+                await Shell.Current.GoToAsync("//registro");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"IrRegistro error: {ex.Message}");
+            }
         }
     }
 }
